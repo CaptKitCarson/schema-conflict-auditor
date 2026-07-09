@@ -4,7 +4,7 @@ Tags: schema, json-ld, seo, structured data, rich results
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,9 @@ No. The audit runs on-demand from your admin dashboard against your own URLs. It
 3. Settings panel
 
 == Changelog ==
+
+= 1.1.1 =
+* Internal refactor: license and updater code now sourced from the shared kitmobley/wp-plugin-core library, bundled at build time under includes/vendor/kitmobley-core/. Zero behavior changes for site owners — options keys, AJAX action names, and admin UI all preserved. This just makes future updates land faster across the plugin family.
 
 = 1.1.0 =
 * Pro tier: one-click auto-merger — dedupes competing entities into a single canonical @graph

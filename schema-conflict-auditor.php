@@ -3,7 +3,7 @@
  * Plugin Name:       Schema Conflict Auditor
  * Plugin URI:        https://kitmobley.com/plugins/schema-conflict-auditor/
  * Description:       Scans your pages for duplicate and conflicting JSON-LD schema emitted by SEO plugins, themes, and WooCommerce. Diagnoses the mess without ripping out your existing setup.
- * Version:           1.1.0
+ * Version:           1.1.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Kit Mobley
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SCA_VERSION', '1.1.0' );
+define( 'SCA_VERSION', '1.1.1' );
 define( 'SCA_SLUG', 'schema-conflict-auditor' );
 define( 'SCA_FILE', __FILE__ );
 define( 'SCA_DIR', plugin_dir_path( __FILE__ ) );
@@ -32,6 +32,13 @@ if ( ! defined( 'SCA_LICENSE_API_BASE' ) ) {
 	define( 'SCA_LICENSE_API_BASE', 'https://kitmobley.com/api' );
 }
 
+// Shared KitMobley plugin-core library (license, updater, license UI).
+// Bundled at build time from ~/Projects/wp-plugin-core/.
+require_once SCA_DIR . 'includes/vendor/kitmobley-core/src/Config.php';
+require_once SCA_DIR . 'includes/vendor/kitmobley-core/src/License.php';
+require_once SCA_DIR . 'includes/vendor/kitmobley-core/src/Updater.php';
+require_once SCA_DIR . 'includes/vendor/kitmobley-core/src/LicenseUI.php';
+
 require_once SCA_DIR . 'includes/class-fetcher.php';
 require_once SCA_DIR . 'includes/class-parser.php';
 require_once SCA_DIR . 'includes/class-detector.php';
@@ -41,6 +48,29 @@ require_once SCA_DIR . 'includes/class-license.php';
 require_once SCA_DIR . 'includes/class-merger.php';
 require_once SCA_DIR . 'includes/class-updater.php';
 require_once SCA_DIR . 'includes/class-admin.php';
+
+/**
+ * Memoized Config for the shared plugin-core library. Wraps the SCA_*
+ * constants so backward-compat wrapper classes (SCA_License, SCA_Updater)
+ * can hand it to their parent Namespace\PluginCore\License etc.
+ */
+function sca_plugin_config() {
+	static $cfg = null;
+	if ( null === $cfg ) {
+		$cfg = new \KitMobley\PluginCore\Config( array(
+			'slug'          => SCA_SLUG,
+			'version'       => SCA_VERSION,
+			'basename'      => SCA_BASENAME,
+			'text_domain'   => 'schema-conflict-auditor',
+			'api_base'      => SCA_LICENSE_API_BASE,
+			'option_key'    => 'sca_license',
+			'transient_key' => 'sca_update_manifest',
+			'ajax_prefix'   => 'sca',
+			'pro_url'       => 'https://kitmobley.com/plugins/' . SCA_SLUG . '/#pricing',
+		) );
+	}
+	return $cfg;
+}
 
 register_activation_hook( __FILE__, function () {
 	if ( false === get_option( 'sca_settings' ) ) {

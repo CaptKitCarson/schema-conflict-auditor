@@ -7,6 +7,20 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 SLUG="schema-conflict-auditor"
 VERSION="$(grep -oE "Version:\s+[0-9]+\.[0-9]+\.[0-9]+" "$ROOT/$SLUG.php" | awk '{print $2}')"
 
+# Sync the shared kitmobley/wp-plugin-core library into includes/vendor/
+# so every ZIP bundles a fresh copy. The core repo lives at
+# ~/Projects/wp-plugin-core/ (source of truth). Skip silently if absent.
+CORE_SRC="${WP_PLUGIN_CORE:-$HOME/Projects/wp-plugin-core}"
+CORE_DEST="$ROOT/includes/vendor/kitmobley-core"
+if [[ -d "$CORE_SRC/src" ]]; then
+	mkdir -p "$CORE_DEST/src"
+	rsync -a --delete "$CORE_SRC/src/" "$CORE_DEST/src/"
+	cp "$CORE_SRC/LICENSE.txt" "$CORE_DEST/LICENSE.txt" 2>/dev/null || true
+	echo "Synced wp-plugin-core from $CORE_SRC"
+else
+	echo "Note: wp-plugin-core not found at $CORE_SRC — using bundled copy as-is"
+fi
+
 if [[ -z "${VERSION:-}" ]]; then
 	echo "Could not detect version from plugin header." >&2
 	exit 1
