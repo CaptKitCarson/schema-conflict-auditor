@@ -3,7 +3,7 @@
  * Plugin Name:       Schema Conflict Auditor
  * Plugin URI:        https://kitmobley.com/plugins/schema-conflict-auditor/
  * Description:       Scans your pages for duplicate and conflicting JSON-LD schema emitted by SEO plugins, themes, and WooCommerce. Diagnoses the mess without ripping out your existing setup.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            Kit Mobley
@@ -17,17 +17,29 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SCA_VERSION', '1.0.0' );
+define( 'SCA_VERSION', '1.1.0' );
+define( 'SCA_SLUG', 'schema-conflict-auditor' );
 define( 'SCA_FILE', __FILE__ );
 define( 'SCA_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SCA_URL', plugin_dir_url( __FILE__ ) );
 define( 'SCA_BASENAME', plugin_basename( __FILE__ ) );
+
+/**
+ * Override the license API base by defining SCA_LICENSE_API_BASE in wp-config.php
+ * (useful for local development against a staging kitmobley deploy).
+ */
+if ( ! defined( 'SCA_LICENSE_API_BASE' ) ) {
+	define( 'SCA_LICENSE_API_BASE', 'https://kitmobley.com/api' );
+}
 
 require_once SCA_DIR . 'includes/class-fetcher.php';
 require_once SCA_DIR . 'includes/class-parser.php';
 require_once SCA_DIR . 'includes/class-detector.php';
 require_once SCA_DIR . 'includes/class-source-identifier.php';
 require_once SCA_DIR . 'includes/class-auditor.php';
+require_once SCA_DIR . 'includes/class-license.php';
+require_once SCA_DIR . 'includes/class-merger.php';
+require_once SCA_DIR . 'includes/class-updater.php';
 require_once SCA_DIR . 'includes/class-admin.php';
 
 register_activation_hook( __FILE__, function () {
@@ -40,6 +52,26 @@ register_activation_hook( __FILE__, function () {
 			'include_products' => 1,
 		) );
 	}
+	// Schedule weekly license re-validation.
+	if ( ! wp_next_scheduled( 'sca_license_revalidate' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'weekly', 'sca_license_revalidate' );
+	}
+} );
+
+register_deactivation_hook( __FILE__, function () {
+	$timestamp = wp_next_scheduled( 'sca_license_revalidate' );
+	if ( $timestamp ) {
+		wp_unschedule_event( $timestamp, 'sca_license_revalidate' );
+	}
+} );
+
+add_action( 'sca_license_revalidate', function () {
+	( new SCA_License() )->revalidate();
+} );
+
+add_action( 'init', function () {
+	// Register update hook globally so admin AND cron pick up new versions.
+	( new SCA_Updater() )->register();
 } );
 
 add_action( 'plugins_loaded', function () {

@@ -96,8 +96,19 @@
 						+ '</div>';
 				});
 			}
+			var mergeAction = '';
+			if (row.conflicts.length > 0) {
+				var mergeCls = SCA.isPro ? 'sca-btn-merge' : 'sca-btn-merge pro-locked';
+				mergeAction = '<div class="sca-conflict-actions">'
+					+ '<button type="button" class="' + mergeCls + '" data-url="' + esc(row.url) + '">'
+					+ esc(SCA.strings.merge)
+					+ '</button>'
+					+ (!SCA.isPro ? '<span class="sca-count" style="align-self:center;">Pro · <a href="' + esc(SCA.proUrl) + '" target="_blank" rel="noopener">upgrade</a></span>' : '')
+					+ '</div>';
+			}
 			body = '<div class="sca-url-body">'
 				+ (sources ? '<div class="sca-sources"><strong>Sources on this page:</strong>' + sources + '</div>' : '')
+				+ mergeAction
 				+ conflicts
 				+ '</div>';
 		}
@@ -194,6 +205,142 @@
 		// Expand/collapse rows.
 		$report.on('click', '.sca-url-head', function () {
 			$(this).closest('.sca-url-row').toggleClass('open');
+		});
+
+		// Merge button — Pro feature.
+		$report.on('click', '.sca-btn-merge', function () {
+			var $btn = $(this);
+			var $body = $btn.closest('.sca-url-body');
+			var url = $btn.data('url');
+
+			if (!SCA.isPro) {
+				alert(SCA.strings.merge_pro || 'Auto-merger is a Pro feature.');
+				window.open(SCA.proUrl, '_blank', 'noopener');
+				return;
+			}
+
+			$btn.prop('disabled', true).text(SCA.strings.merging);
+			$body.find('.sca-merged').remove();
+
+			$.post(SCA.ajaxUrl, {
+				action: 'sca_merge_url',
+				nonce:  SCA.nonce,
+				url:    url
+			}).done(function (r) {
+				$btn.prop('disabled', false).text(SCA.strings.merge);
+				if (r && r.success) {
+					var d = r.data;
+					var notes = '';
+					if (d.notes && d.notes.length) {
+						notes = '<div class="sca-merged-notes"><strong>Merge notes:</strong><ul>'
+							+ d.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('')
+							+ '</ul></div>';
+					}
+					var html = '<div class="sca-merged">'
+						+ '<div class="sca-merged-head">'
+						+ '<span>merged @graph · ' + d.discarded_count + ' entities collapsed</span>'
+						+ '<div class="sca-merged-actions">'
+						+ '<button type="button" class="sca-merged-copy">' + esc(SCA.strings.copy) + '</button>'
+						+ '<button type="button" class="sca-merged-dl">' + esc(SCA.strings.download) + '</button>'
+						+ '</div>'
+						+ '</div>'
+						+ '<pre>' + esc(d.script_block) + '</pre>'
+						+ notes
+						+ '</div>';
+					$body.append(html);
+					var $wrap = $body.find('.sca-merged').last();
+					$wrap.data('script', d.script_block);
+					$wrap.data('json', d.merged_json);
+					$wrap.data('url', url);
+				} else {
+					var msg = (r && r.data && r.data.message) ? r.data.message : 'Merge failed.';
+					$body.append('<div class="sca-error-msg" style="margin-top:12px;">' + esc(msg) + '</div>');
+				}
+			}).fail(function () {
+				$btn.prop('disabled', false).text(SCA.strings.merge);
+				$body.append('<div class="sca-error-msg" style="margin-top:12px;">Request failed.</div>');
+			});
+		});
+
+		// Copy merged block.
+		$report.on('click', '.sca-merged-copy', function () {
+			var $btn = $(this);
+			var $wrap = $btn.closest('.sca-merged');
+			var text = $wrap.data('script') || '';
+			var done = function () {
+				var orig = $btn.text();
+				$btn.text(SCA.strings.copied);
+				setTimeout(function () { $btn.text(orig); }, 1500);
+			};
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(text).then(done).catch(fallback);
+			} else {
+				fallback();
+			}
+			function fallback() {
+				var ta = document.createElement('textarea');
+				ta.value = text;
+				document.body.appendChild(ta);
+				ta.select();
+				try { document.execCommand('copy'); } catch (e) { }
+				document.body.removeChild(ta);
+				done();
+			}
+		});
+
+		// Download merged block as .json.
+		$report.on('click', '.sca-merged-dl', function () {
+			var $wrap = $(this).closest('.sca-merged');
+			var json = $wrap.data('json') || '';
+			var url = $wrap.data('url') || 'schema';
+			var name = 'merged-schema-' + url.replace(/^https?:\/\//, '').replace(/[^a-z0-9]+/gi, '-').substring(0, 40) + '.json';
+			var blob = new Blob([json], { type: 'application/json' });
+			var link = document.createElement('a');
+			link.href = URL.createObjectURL(blob);
+			link.download = name;
+			document.body.appendChild(link);
+			link.click();
+			setTimeout(function () {
+				URL.revokeObjectURL(link.href);
+				document.body.removeChild(link);
+			}, 100);
+		});
+
+		// License activate/deactivate handlers.
+		$(document).on('submit', '#sca-license-form', function (e) {
+			e.preventDefault();
+		});
+		$(document).on('click', '#sca-license-activate', function () {
+			var $btn = $(this);
+			var key = $('#sca-license-key').val();
+			if (!key) return;
+			$btn.prop('disabled', true).text('Activating…');
+			$.post(SCA.ajaxUrl, {
+				action: 'sca_license_save',
+				nonce:  SCA.nonce,
+				license_key: key
+			}).done(function (r) {
+				if (r && r.success) {
+					window.location.reload();
+				} else {
+					$btn.prop('disabled', false).text('Activate');
+					alert((r && r.data && r.data.message) || 'Activation failed.');
+				}
+			}).fail(function () {
+				$btn.prop('disabled', false).text('Activate');
+				alert('Request failed. Check your internet connection.');
+			});
+		});
+		$(document).on('click', '#sca-license-remove', function () {
+			if (!confirm('Deactivate this site from your license? You can re-activate anytime.')) return;
+			var $btn = $(this);
+			$btn.prop('disabled', true).text('Deactivating…');
+			$.post(SCA.ajaxUrl, {
+				action: 'sca_license_remove',
+				nonce:  SCA.nonce
+			}).always(function () {
+				window.location.reload();
+			});
 		});
 	});
 })(jQuery);

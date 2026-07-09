@@ -4,7 +4,7 @@ Tags: schema, json-ld, seo, structured data, rich results
 Requires at least: 5.8
 Tested up to: 6.7
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -47,13 +47,21 @@ Agencies, SEO consultants, and site owners who need to diagnose why Google Searc
 * Severity classification (error / warning / info)
 * Per-URL detail view
 
-= Coming in Pro =
+= Pro (activate with a license from kitmobley.com) =
 
-* Auto-merger that dedupes competing `@graph` blocks
+* **Auto-merger** — dedupes competing entities into one canonical `@graph` per URL, reconciles cross-entity `@id` references, collapses article-family types to the most specific
+* Copy-paste or download the merged JSON-LD as a `.json` file
+* Automatic plugin updates from kitmobley.com
+* Priority support (reply-by-Kit inbox)
+
+= Coming in later Pro versions =
+
 * Per-post schema overrides
 * Weekly cron audits with email alerts
 * Google Rich Results validation integration
-* Agency multi-site dashboard
+* Agency dashboard: audit 25+ sites from one panel
+
+Solo Pro is $79/yr for 1 site. Agency Pro is $299/yr for 25 sites. Buy at https://kitmobley.com/plugins/schema-conflict-auditor/
 
 == Installation ==
 
@@ -87,6 +95,16 @@ No. The audit runs on-demand from your admin dashboard against your own URLs. It
 
 == Changelog ==
 
+= 1.1.0 =
+* Pro tier: one-click auto-merger — dedupes competing entities into a single canonical @graph
+* Pro tier: merged output can be copied or downloaded as .json
+* License activation UI with weekly re-validation cron
+* Automatic update polling of kitmobley.com update server
+* Admin UI now tabs: Audit / License / Settings
+* Merger reconciles broken @id references between related entities
+* Merger collapses article-family (Article/NewsArticle/BlogPosting) to the most specific type
+* Free tier unchanged — audit remains 100% free forever
+
 = 1.0.0 =
 * Initial release
 * JSON-LD extraction and normalization
@@ -95,6 +113,9 @@ No. The audit runs on-demand from your admin dashboard against your own URLs. It
 * Admin scan runner + report table
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Adds a Pro tier with a one-click auto-merger. Free tier still free forever.
 
 = 1.0.0 =
 First release. Install and run **Tools > Schema Conflict Auditor > Run Audit**.
