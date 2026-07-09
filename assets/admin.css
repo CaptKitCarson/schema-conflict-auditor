@@ -1,0 +1,240 @@
+/* Schema Conflict Auditor — admin UI
+ * Terminal-void feel adapted for wp-admin (respects admin chrome). */
+
+.sca-wrap { max-width: 1200px; }
+.sca-wrap h1 {
+	font-weight: 700;
+	letter-spacing: -0.01em;
+}
+.sca-lede {
+	font-size: 15px;
+	color: #50575e;
+	max-width: 720px;
+	margin: 8px 0 24px;
+}
+
+.sca-actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	margin: 24px 0;
+	padding: 20px;
+	background: #f6f7f7;
+	border-left: 4px solid #1D9E75;
+	border-radius: 3px;
+}
+.sca-actions .button-hero { min-width: 160px; }
+.sca-scope {
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 13px;
+	color: #50575e;
+}
+
+.sca-report { margin: 24px 0; }
+.sca-report:empty { display: none; }
+
+.sca-report-summary {
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	margin-bottom: 16px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 24px;
+	align-items: center;
+}
+.sca-stat {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.sca-stat-value {
+	font-size: 24px;
+	font-weight: 700;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	line-height: 1;
+}
+.sca-stat-label {
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #50575e;
+}
+.sca-stat.errors .sca-stat-value { color: #d63638; }
+.sca-stat.warnings .sca-stat-value { color: #dba617; }
+.sca-stat.clean .sca-stat-value { color: #1D9E75; }
+
+.sca-url-row {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	margin-bottom: 12px;
+	overflow: hidden;
+}
+.sca-url-head {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 14px 20px;
+	cursor: pointer;
+	user-select: none;
+}
+.sca-url-head:hover { background: #fafafa; }
+.sca-url-head .chevron {
+	transition: transform 0.15s ease;
+	color: #50575e;
+	font-size: 12px;
+}
+.sca-url-row.open .sca-url-head .chevron { transform: rotate(90deg); }
+
+.sca-url-path {
+	flex: 1;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 13px;
+	color: #1d2327;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sca-badge {
+	display: inline-block;
+	padding: 3px 8px;
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	border-radius: 3px;
+	white-space: nowrap;
+}
+.sca-badge.error   { background: rgba(214, 54, 56, 0.12); color: #b32d2e; }
+.sca-badge.warning { background: rgba(219, 166, 23, 0.15); color: #a17b0f; }
+.sca-badge.info    { background: rgba(72, 122, 197, 0.14); color: #2c58a0; }
+.sca-badge.clean   { background: rgba(29, 158, 117, 0.14); color: #106a4d; }
+
+.sca-count {
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 12px;
+	color: #50575e;
+	white-space: nowrap;
+}
+
+.sca-url-body {
+	display: none;
+	padding: 0 20px 20px 20px;
+	border-top: 1px solid #f0f0f1;
+}
+.sca-url-row.open .sca-url-body { display: block; }
+
+.sca-sources {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 16px 0;
+}
+.sca-source {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	background: #f0f0f1;
+	border-radius: 3px;
+	font-size: 12px;
+}
+.sca-source-count {
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	color: #50575e;
+	font-weight: 600;
+}
+
+.sca-conflict {
+	padding: 14px 16px;
+	margin-bottom: 10px;
+	background: #fafafa;
+	border-left: 3px solid #dcdcde;
+	border-radius: 0 3px 3px 0;
+}
+.sca-conflict.severity-error   { border-left-color: #d63638; background: rgba(214, 54, 56, 0.03); }
+.sca-conflict.severity-warning { border-left-color: #dba617; background: rgba(219, 166, 23, 0.04); }
+.sca-conflict.severity-info    { border-left-color: #2c58a0; background: rgba(72, 122, 197, 0.03); }
+.sca-conflict-head {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 6px;
+}
+.sca-conflict-code {
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 12px;
+	color: #50575e;
+}
+.sca-conflict-msg {
+	font-size: 14px;
+	line-height: 1.5;
+	color: #1d2327;
+	margin: 4px 0 8px;
+}
+.sca-conflict-affected {
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 12px;
+	color: #50575e;
+	background: #fff;
+	padding: 8px 12px;
+	border-radius: 3px;
+	border: 1px solid #f0f0f1;
+	white-space: pre-wrap;
+}
+
+.sca-clean {
+	padding: 20px;
+	text-align: center;
+	color: #1D9E75;
+	font-weight: 600;
+	background: rgba(29, 158, 117, 0.06);
+	border-radius: 3px;
+}
+
+.sca-error-msg {
+	padding: 14px 16px;
+	background: rgba(214, 54, 56, 0.05);
+	border-left: 3px solid #d63638;
+	color: #b32d2e;
+	font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	font-size: 13px;
+}
+
+.sca-upsell {
+	background: #f6f7f7;
+	padding: 20px 24px;
+	border-radius: 3px;
+	max-width: 720px;
+}
+.sca-upsell h3 { margin-top: 0; }
+.sca-upsell ul { list-style: disc; padding-left: 20px; margin: 0 0 16px; }
+
+.sca-progress {
+	height: 4px;
+	background: #f0f0f1;
+	border-radius: 2px;
+	overflow: hidden;
+	margin: 16px 0;
+}
+.sca-progress-bar {
+	height: 100%;
+	background: linear-gradient(90deg, #1D9E75, #5DE0B0);
+	width: 0%;
+	transition: width 0.3s ease;
+}
+
+.sca-spinner {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	border: 2px solid #dcdcde;
+	border-top-color: #1D9E75;
+	border-radius: 50%;
+	animation: sca-spin 0.7s linear infinite;
+	vertical-align: middle;
+	margin-right: 8px;
+}
+@keyframes sca-spin { to { transform: rotate(360deg); } }
